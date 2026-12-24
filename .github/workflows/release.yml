@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the leading v
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Import signing key
+        uses: crazy-max/ghaction-import-gpg@v6
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Resolve release version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${INPUT_VERSION}"
+          fi
+          if [[ -z "${VERSION}" ]]; then
+            echo "A release version is required." >&2
+            exit 1
+          fi
+          echo "RELEASE_VERSION=${VERSION}" >> "${GITHUB_ENV}"
+      - name: Configure Central Portal credentials
+        shell: bash
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          mkdir -p "${HOME}/.m2"
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          settings = ET.Element("settings")
+          servers = ET.SubElement(settings, "servers")
+          server = ET.SubElement(servers, "server")
+          ET.SubElement(server, "id").text = "central"
+          ET.SubElement(server, "username").text = os.environ["CENTRAL_USERNAME"]
+          ET.SubElement(server, "password").text = os.environ["CENTRAL_PASSWORD"]
+          ET.ElementTree(settings).write(
+              os.path.expanduser("~/.m2/settings.xml"),
+              encoding="utf-8",
+              xml_declaration=True,
+          )
+          PY
+      - name: Set release project version
+        run: mvn -B versions:set -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false
+      - name: Publish signed artifacts
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn -B -Prelease clean deploy -Dgpg.passphrase="${GPG_PASSPHRASE}"

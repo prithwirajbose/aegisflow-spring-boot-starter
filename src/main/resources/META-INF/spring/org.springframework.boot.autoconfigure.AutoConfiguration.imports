@@ -1,0 +1,3 @@
+io.github.aegisflow.autoconfigure.AegisFlowAutoConfiguration
+io.github.aegisflow.autoconfigure.AegisFlowWebAutoConfiguration
+io.github.aegisflow.autoconfigure.AegisFlowExceptionAutoConfiguration
