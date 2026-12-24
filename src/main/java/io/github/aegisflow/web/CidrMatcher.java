@@ -4,10 +4,17 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Objects;
 
+/** Matches numeric IPv4 or IPv6 addresses against an address or CIDR network. */
 public final class CidrMatcher {
     private final byte[] network;
     private final int prefixBits;
 
+    /**
+     * Creates a matcher from a numeric address, optionally followed by a prefix length.
+     *
+     * @param cidr numeric address or CIDR notation such as {@code 192.0.2.0/24}
+     * @throws IllegalArgumentException if the address or prefix is invalid
+     */
     public CidrMatcher(String cidr) {
         Objects.requireNonNull(cidr, "cidr");
         String[] parts = cidr.split("/", -1);
@@ -26,6 +33,12 @@ public final class CidrMatcher {
         }
     }
 
+    /**
+     * Tests whether a numeric address belongs to this network.
+     *
+     * @param address numeric IPv4 or IPv6 address
+     * @return {@code true} when the address matches the network
+     */
     public boolean matches(String address) {
         byte[] candidate;
         try {

@@ -10,10 +10,17 @@ import io.github.aegisflow.annotation.privacy.Mask;
 import java.util.Iterator;
 import java.util.List;
 
+/** Applies property-level masking serializers to Jackson bean serializers. */
 public final class MaskingBeanSerializerModifier extends BeanSerializerModifier {
     private final AegisMasker masker;
     private final char defaultChar;
 
+    /**
+     * Creates a modifier that serializes masked string properties using the configured character.
+     *
+     * @param masker masker used for values and nested objects
+     * @param defaultChar fallback masking character
+     */
     public MaskingBeanSerializerModifier(AegisMasker masker, char defaultChar) {
         this.masker = masker;
         this.defaultChar = defaultChar;
@@ -37,6 +44,7 @@ public final class MaskingBeanSerializerModifier extends BeanSerializerModifier 
         return properties;
     }
 
+    /** Serializes a string property after applying its declared mask. */
     private static final class MaskedStringSerializer extends JsonSerializer<Object> {
         private final AegisMasker masker;
         private final MaskConfig config;

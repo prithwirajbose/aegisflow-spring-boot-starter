@@ -12,12 +12,19 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
 
+/** Redis-backed implementation of {@link AegisStore} for shared application state. */
 public final class RedisAegisStore implements AegisStore {
     private final StringRedisTemplate redis;
     private final String prefix;
     private final DefaultRedisScript<Long> incrementScript;
     private final DefaultRedisScript<Long> releaseLockScript;
 
+    /**
+     * Creates a Redis store using the starter's configured key prefix.
+     *
+     * @param redis Spring Data Redis template used for storage operations
+     * @param properties store settings, including key prefix and failure policy
+     */
     public RedisAegisStore(StringRedisTemplate redis, AegisFlowProperties properties) {
         this.redis = Objects.requireNonNull(redis, "redis");
         this.prefix = Objects.requireNonNull(properties, "properties").getStore().getKeyPrefix();

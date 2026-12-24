@@ -15,16 +15,26 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Handles configured exceptions and supplies an optional default result. */
 @Aspect
 @Order(ResilienceAspectOrder.SWALLOW)
 public final class SwallowExceptionAspect {
     private static final Logger LOGGER = LoggerFactory.getLogger(SwallowExceptionAspect.class);
     private final AegisSpelEvaluator spel;
 
+    /** Creates exception-handling advice using the shared SpEL evaluator. */
     public SwallowExceptionAspect(AegisSpelEvaluator spel) {
         this.spel = spel;
     }
 
+    /**
+     * Invokes the target and handles only exception types selected by the annotation.
+     *
+     * @param joinPoint intercepted invocation
+     * @param swallow exception handling policy
+     * @return target result or configured default
+     * @throws Throwable if the exception is not selected for handling
+     */
     @Around("@annotation(swallow)")
     public Object swallow(ProceedingJoinPoint joinPoint, SwallowException swallow) throws Throwable {
         try {

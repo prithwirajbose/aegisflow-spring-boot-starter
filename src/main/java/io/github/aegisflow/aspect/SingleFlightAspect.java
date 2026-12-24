@@ -18,16 +18,26 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Coalesces concurrent method calls sharing a {@link SingleFlight} key. */
 @Aspect
 @Order(ResilienceAspectOrder.SINGLE_FLIGHT)
 public final class SingleFlightAspect {
     private final ConcurrentHashMap<String, CompletableFuture<Object>> flights = new ConcurrentHashMap<>();
     private final AegisSpelEvaluator spel;
 
+    /** Creates single-flight advice using the shared SpEL evaluator. */
     public SingleFlightAspect(AegisSpelEvaluator spel) {
         this.spel = spel;
     }
 
+    /**
+     * Shares the result of an in-flight call with concurrent callers using the same key.
+     *
+     * @param joinPoint intercepted invocation
+     * @param singleFlight coalescing policy
+     * @return invocation result
+     * @throws Throwable if the target invocation fails or waiting times out
+     */
     @Around("@annotation(singleFlight)")
     public Object singleFlight(ProceedingJoinPoint joinPoint, SingleFlight singleFlight) throws Throwable {
         if (singleFlight.timeoutMs() <= 0) {

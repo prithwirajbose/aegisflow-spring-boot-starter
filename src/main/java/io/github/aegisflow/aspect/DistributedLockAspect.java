@@ -18,6 +18,7 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Applies store-backed distributed leases to methods annotated with {@link DistributedLock}. */
 @Aspect
 @Order(ResilienceAspectOrder.CONCURRENCY - 1)
 public final class DistributedLockAspect {
@@ -25,12 +26,27 @@ public final class DistributedLockAspect {
     private final AegisSpelEvaluator spel;
     private final AegisFlowProperties properties;
 
+    /**
+     * Creates the distributed-lock advice.
+     *
+     * @param store store used to acquire and release leases
+     * @param spel evaluator used for lock-key expressions
+     * @param properties starter settings containing the store key prefix and failure policy
+     */
     public DistributedLockAspect(AegisStore store, AegisSpelEvaluator spel, AegisFlowProperties properties) {
         this.store = store;
         this.spel = spel;
         this.properties = properties;
     }
 
+    /**
+     * Acquires the configured lease, invokes the method, and releases the lease when owned.
+     *
+     * @param joinPoint intercepted invocation
+     * @param lock lock policy declared on the method
+     * @return intercepted method result
+     * @throws Throwable if the invocation fails or lease acquisition is rejected
+     */
     @Around("@annotation(lock)")
     public Object lock(ProceedingJoinPoint joinPoint, DistributedLock lock) throws Throwable {
         if (lock.keyExpression().isBlank() || lock.leaseSeconds() <= 0

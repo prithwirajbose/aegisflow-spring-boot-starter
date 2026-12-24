@@ -15,6 +15,7 @@ import com.github.benmanes.caffeine.cache.Ticker;
 import io.github.aegisflow.store.AegisStore;
 import io.github.aegisflow.store.StoreEntry;
 
+/** Bounded, process-local implementation of {@link AegisStore}. */
 public final class InMemoryAegisStore implements AegisStore {
     private final Cache<String, StoreEntry> values;
     private final ConcurrentHashMap<String, Counter> counters = new ConcurrentHashMap<>();
@@ -22,10 +23,23 @@ public final class InMemoryAegisStore implements AegisStore {
     private final Ticker ticker;
     private final String keyPrefix;
 
+    /**
+     * Creates an in-memory store using the default empty key prefix.
+     *
+     * @param maxEntries maximum number of retained entries
+     * @param clock clock used to evaluate expiration
+     */
     public InMemoryAegisStore(long maxEntries, Clock clock) {
         this(maxEntries, clock, "");
     }
 
+    /**
+     * Creates an in-memory store with an explicit logical-key prefix.
+     *
+     * @param maxEntries maximum number of retained entries
+     * @param clock clock used to evaluate expiration
+     * @param keyPrefix prefix added to keys stored by this adapter
+     */
     public InMemoryAegisStore(long maxEntries, Clock clock, String keyPrefix) {
         if (maxEntries <= 0) {
             throw new IllegalArgumentException("maxEntries must be greater than zero");
@@ -142,9 +156,11 @@ public final class InMemoryAegisStore implements AegisStore {
         return duration.toNanos();
     }
 
+    /** In-memory counter value and its expiration instant in monotonic nanoseconds. */
     private record Counter(long value, long expiresAtNanos) {
     }
 
+    /** Owner and expiration metadata for an in-memory lease. */
     private record LockLease(String ownerId, long expiresAtNanos) {
     }
 }

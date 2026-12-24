@@ -14,11 +14,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
+/** Caches eligible request bodies and response bytes for web protections such as idempotency replay. */
 public final class AegisRequestCachingFilter extends OncePerRequestFilter {
+    /** Request attribute containing the response wrapper used for replay capture. */
     public static final String RESPONSE_WRAPPER_ATTRIBUTE =
             AegisRequestCachingFilter.class.getName() + ".response";
+    /** Request attribute containing the active idempotency lock key. */
     public static final String IDEMPOTENCY_LOCK_ATTRIBUTE =
             AegisRequestCachingFilter.class.getName() + ".idempotencyLock";
+    /** Request attribute indicating that the idempotency result was committed. */
     public static final String IDEMPOTENCY_COMPLETED_ATTRIBUTE =
             AegisRequestCachingFilter.class.getName() + ".idempotencyCompleted";
 
@@ -27,6 +31,12 @@ public final class AegisRequestCachingFilter extends OncePerRequestFilter {
     private final long maxBodySize;
     private final AegisStore store;
 
+    /**
+     * Creates the filter using the configured request-body limit and state store.
+     *
+     * @param properties web settings containing the maximum cached body size
+     * @param store store used to clean up incomplete idempotency markers
+     */
     public AegisRequestCachingFilter(AegisFlowProperties properties, AegisStore store) {
         this.maxBodySize = properties.getWeb().getMaxCachedBodySize();
         this.store = store;

@@ -12,14 +12,26 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
+/** Servlet request wrapper that allows a bounded request body to be read repeatedly. */
 public final class CachedBodyHttpServletRequest extends HttpServletRequestWrapper {
     private final byte[] body;
 
+    /**
+     * Wraps a request using a defensive copy of its cached body.
+     *
+     * @param request original request
+     * @param body request body bytes to expose on subsequent reads
+     */
     public CachedBodyHttpServletRequest(HttpServletRequest request, byte[] body) {
         super(request);
         this.body = Objects.requireNonNull(body, "body").clone();
     }
 
+    /**
+     * Returns a copy of the cached body bytes.
+     *
+     * @return defensive copy of the body
+     */
     public byte[] getCachedBody() {
         return body.clone();
     }

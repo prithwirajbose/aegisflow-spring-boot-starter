@@ -18,6 +18,7 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 
+/** Logs method execution details with privacy-aware value formatting and optional timing metrics. */
 @Aspect
 @Order(Ordered.LOWEST_PRECEDENCE)
 public final class LogExecutionAspect {
@@ -26,11 +27,24 @@ public final class LogExecutionAspect {
     private final AegisMasker masker;
     private final ObjectProvider<MeterRegistry> meterRegistry;
 
+    /**
+     * Creates the execution logging advice.
+     *
+     * @param masker formatter used to mask or omit sensitive values
+     * @param meterRegistry optional Micrometer registry for execution timers
+     */
     public LogExecutionAspect(AegisMasker masker, ObjectProvider<MeterRegistry> meterRegistry) {
         this.masker = masker;
         this.meterRegistry = meterRegistry;
     }
 
+    /**
+     * Logs an invocation, measures its duration, and rethrows any target failure.
+     *
+     * @param joinPoint intercepted invocation
+     * @return target result
+     * @throws Throwable if the target method fails
+     */
     @Around("@annotation(io.github.aegisflow.annotation.resilience.LogExecution) || "
             + "@within(io.github.aegisflow.annotation.resilience.LogExecution)")
     public Object logExecution(ProceedingJoinPoint joinPoint) throws Throwable {

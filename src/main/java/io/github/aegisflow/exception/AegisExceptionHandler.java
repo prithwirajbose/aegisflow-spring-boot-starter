@@ -9,14 +9,26 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/** Maps known AegisFlow request failures to RFC 7807 problem responses. */
 @RestControllerAdvice
 public final class AegisExceptionHandler {
     private final Clock clock;
 
+    /**
+     * Creates the handler with the clock used for response timestamps.
+     *
+     * @param clock clock used to produce deterministic problem timestamps
+     */
     public AegisExceptionHandler(Clock clock) {
         this.clock = clock;
     }
 
+    /**
+     * Converts a recognized AegisFlow exception into a problem response.
+     *
+     * @param exception request failure to render
+     * @return RFC 7807 response with an appropriate HTTP status and stable error code
+     */
     @ExceptionHandler({
             MissingIdempotencyKeyException.class,
             InvalidSignatureException.class,

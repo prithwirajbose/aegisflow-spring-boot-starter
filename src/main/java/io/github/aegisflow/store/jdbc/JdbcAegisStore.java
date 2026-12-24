@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/** JDBC-backed implementation of {@link AegisStore}, including expiry cleanup. */
 public final class JdbcAegisStore implements AegisStore, AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcAegisStore.class);
 
@@ -31,6 +32,14 @@ public final class JdbcAegisStore implements AegisStore, AutoCloseable {
     private final TransactionTemplate transactions;
     private final ScheduledExecutorService cleanupExecutor;
 
+    /**
+     * Creates a JDBC store and initializes its schema when configured to do so.
+     *
+     * @param jdbc template used for SQL operations
+     * @param transactionManager optional manager used for atomic counter updates
+     * @param properties store and JDBC settings
+     * @param clock clock used for expiry and lease calculations
+     */
     public JdbcAegisStore(
             JdbcTemplate jdbc,
             PlatformTransactionManager transactionManager,
@@ -177,6 +186,7 @@ public final class JdbcAegisStore implements AegisStore, AutoCloseable {
         }
     }
 
+    /** Stops the scheduled expiry-cleanup task. */
     @Override
     public void close() {
         cleanupExecutor.shutdown();
@@ -229,6 +239,7 @@ public final class JdbcAegisStore implements AegisStore, AutoCloseable {
                 : new StoreException("JDBC " + operation + " failed", cause);
     }
 
+    /** Counter value and expiration read while atomically updating a JDBC counter. */
     private record CounterRow(String value, Timestamp expiresAt) {
     }
 }

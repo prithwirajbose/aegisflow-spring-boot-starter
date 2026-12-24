@@ -13,17 +13,31 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/** Masks annotated values and formats object graphs for safe logging. */
 public final class AegisMasker {
     private final char defaultChar;
 
+    /** Creates a masker that uses {@code *} when no custom mask character is configured. */
     public AegisMasker() {
         this('*');
     }
 
+    /**
+     * Creates a masker with a fallback masking character.
+     *
+     * @param defaultChar character used for default masking
+     */
     public AegisMasker(char defaultChar) {
         this.defaultChar = defaultChar;
     }
 
+    /**
+     * Masks a string according to the supplied configuration.
+     *
+     * @param value input string, possibly {@code null}
+     * @param config masking strategy and options
+     * @return masked string, or the original input when it or the configuration is {@code null}
+     */
     public String maskValue(String value, MaskConfig config) {
         if (value == null || config == null) {
             return value;
@@ -42,6 +56,12 @@ public final class AegisMasker {
         };
     }
 
+    /**
+     * Converts an object graph into log-safe maps and lists, applying {@code @Mask} and {@code @LogIgnore}.
+     *
+     * @param value object to format, possibly {@code null}
+     * @return scalar values or a recursively formatted representation
+     */
     public Object formatObject(Object value) {
         return format(value, new IdentityHashMap<>());
     }

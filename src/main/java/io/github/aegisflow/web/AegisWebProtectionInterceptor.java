@@ -54,6 +54,7 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
+/** Enforces endpoint-level signing, replay, idempotency, rate-limit, IP, and deprecation policies. */
 public final class AegisWebProtectionInterceptor implements HandlerInterceptor {
     private static final Logger LOGGER = LoggerFactory.getLogger(AegisWebProtectionInterceptor.class);
     private static final String IDEMPOTENCY_STATE_ATTRIBUTE =
@@ -68,6 +69,16 @@ public final class AegisWebProtectionInterceptor implements HandlerInterceptor {
     private final Environment environment;
     private final Clock clock;
 
+    /**
+     * Creates the MVC interceptor with its store, configuration, expression engine, and request context.
+     *
+     * @param store shared state for idempotency, replay prevention, and rate limiting
+     * @param properties AegisFlow settings
+     * @param spel evaluator for annotation key expressions
+     * @param objectMapper serializer used for idempotent response caching
+     * @param environment source of HMAC secret properties
+     * @param clock clock used for timestamp validation and expiry calculations
+     */
     public AegisWebProtectionInterceptor(
             AegisStore store,
             AegisFlowProperties properties,
@@ -492,9 +503,11 @@ public final class AegisWebProtectionInterceptor implements HandlerInterceptor {
         return annotation != null ? annotation : AnnotatedElementUtils.findMergedAnnotation(method.getBeanType(), type);
     }
 
+    /** Per-request data needed to validate and complete an idempotency operation. */
     private record IdempotencyState(String storeKey, String bodyHash, long ttlSeconds) {
     }
 
+    /** Serialized response data retained for idempotent request replay. */
     private record CachedResponse(
             int status,
             Map<String, List<String>> headers,

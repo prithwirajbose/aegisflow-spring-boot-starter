@@ -35,20 +35,54 @@ public final class AegisSpelEvaluator {
     private final ConcurrentHashMap<String, Expression> expressions = new ConcurrentHashMap<>();
     private final TypeLocator typeLocator = new RestrictedTypeLocator();
 
+    /**
+     * Evaluates an expression using method parameters as its context variables.
+     *
+     * @param source SpEL expression
+     * @param method method whose parameters provide the evaluation context
+     * @param arguments invocation arguments in declaration order
+     * @return expression result
+     */
     public Object evaluate(String source, Method method, Object[] arguments) {
         return evaluate(source, method, arguments, Map.of());
     }
 
+    /**
+     * Evaluates an expression with method parameters and caller-supplied variables.
+     *
+     * @param source SpEL expression
+     * @param method method whose parameters provide the evaluation context
+     * @param arguments invocation arguments in declaration order
+     * @param variables additional named values exposed to the expression
+     * @return expression result
+     */
     public Object evaluate(String source, Method method, Object[] arguments, Map<String, ?> variables) {
         return expression(source).getValue(context(method, arguments, variables));
     }
 
+    /**
+     * Evaluates an expression and converts its result to the requested type.
+     *
+     * @param source SpEL expression
+     * @param resultType expected result type
+     * @param method method whose parameters provide the evaluation context
+     * @param arguments invocation arguments in declaration order
+     * @param variables additional named values exposed to the expression
+     * @param <T> expected result type
+     * @return converted expression result
+     */
     public <T> T evaluate(
             String source, Class<T> resultType, Method method, Object[] arguments, Map<String, ?> variables) {
         Objects.requireNonNull(resultType, "resultType");
         return expression(source).getValue(context(method, arguments, variables), resultType);
     }
 
+    /**
+     * Returns an immutable case-insensitive copy of HTTP headers.
+     *
+     * @param headers source header map
+     * @return headers addressable without regard to key case
+     */
     public static Map<String, String> caseInsensitiveHeaders(Map<String, String> headers) {
         TreeMap<String, String> normalized = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         normalized.putAll(Objects.requireNonNull(headers, "headers"));
@@ -99,6 +133,7 @@ public final class AegisSpelEvaluator {
         return Collections.unmodifiableMap(normalized);
     }
 
+    /** Restricts expression type references that could create processes or scripts. */
     private static final class RestrictedTypeLocator implements TypeLocator {
         private final StandardTypeLocator delegate = new StandardTypeLocator();
 

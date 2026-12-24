@@ -25,6 +25,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Configuration;
 
+/** Registers AegisFlow core beans and the configured store adapter. */
 @AutoConfiguration
 @EnableConfigurationProperties(AegisFlowProperties.class)
 @ConditionalOnProperty(prefix = "aegisflow", name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -102,6 +103,7 @@ public class AegisFlowAutoConfiguration {
                 properties.getStore().getKeyPrefix());
     }
 
+    /** Registers Jackson integration when Jackson is present. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "com.fasterxml.jackson.databind.ObjectMapper")
     static class JacksonMaskingConfiguration {
@@ -114,6 +116,7 @@ public class AegisFlowAutoConfiguration {
         }
     }
 
+    /** Registers execution logging and metrics integration when Micrometer is present. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "io.micrometer.core.instrument.MeterRegistry")
     static class MicrometerConfiguration {
@@ -126,6 +129,7 @@ public class AegisFlowAutoConfiguration {
         }
     }
 
+    /** Registers the Redis store adapter when Redis is selected and available. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.data.redis.core.StringRedisTemplate")
     @ConditionalOnBean(org.springframework.data.redis.core.StringRedisTemplate.class)
@@ -140,6 +144,7 @@ public class AegisFlowAutoConfiguration {
         }
     }
 
+    /** Registers the JDBC store adapter when JDBC is selected and available. */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.jdbc.core.JdbcTemplate")
     @ConditionalOnBean(org.springframework.jdbc.core.JdbcTemplate.class)

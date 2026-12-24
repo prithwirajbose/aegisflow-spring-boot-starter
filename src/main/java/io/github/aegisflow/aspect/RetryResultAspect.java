@@ -13,15 +13,25 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Retries method invocations according to {@link RetryResult} conditions and limits. */
 @Aspect
 @Order(ResilienceAspectOrder.RETRY)
 public final class RetryResultAspect {
     private final AegisSpelEvaluator spel;
 
+    /** Creates retry advice using the shared SpEL evaluator. */
     public RetryResultAspect(AegisSpelEvaluator spel) {
         this.spel = spel;
     }
 
+    /**
+     * Repeats an invocation according to the retry policy and evaluates configured result conditions.
+     *
+     * @param joinPoint intercepted invocation
+     * @param retry retry configuration
+     * @return accepted invocation result
+     * @throws Throwable if attempts are exhausted or an unhandled failure occurs
+     */
     @Around("@annotation(retry)")
     public Object retry(ProceedingJoinPoint joinPoint, RetryResult retry) throws Throwable {
         validate(retry);

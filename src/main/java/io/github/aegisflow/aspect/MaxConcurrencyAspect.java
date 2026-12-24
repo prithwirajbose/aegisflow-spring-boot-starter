@@ -14,11 +14,20 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Enforces the concurrent invocation limit declared by {@link MaxConcurrency}. */
 @Aspect
 @Order(ResilienceAspectOrder.CONCURRENCY)
 public final class MaxConcurrencyAspect {
     private final ConcurrentHashMap<Method, Semaphore> semaphores = new ConcurrentHashMap<>();
 
+    /**
+     * Acquires a concurrency permit, invokes the target, and releases the permit.
+     *
+     * @param joinPoint intercepted invocation
+     * @param limit concurrency limit configuration
+     * @return target result
+     * @throws Throwable if a permit cannot be acquired or the target fails
+     */
     @Around("@annotation(limit)")
     public Object limit(ProceedingJoinPoint joinPoint, MaxConcurrency limit) throws Throwable {
         if (limit.permits() <= 0 || limit.waitMillis() < 0) {

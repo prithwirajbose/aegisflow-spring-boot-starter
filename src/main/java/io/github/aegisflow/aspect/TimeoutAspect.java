@@ -17,11 +17,20 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Applies the timeout policy declared by {@link Timeout}. */
 @Aspect
 @Order(ResilienceAspectOrder.TIMEOUT)
 public final class TimeoutAspect {
     private static final ExecutorService EXECUTOR = createExecutor();
 
+    /**
+     * Executes the target with a time limit.
+     *
+     * @param joinPoint intercepted invocation
+     * @param timeout timeout policy
+     * @return target result
+     * @throws Throwable if the target fails or its execution exceeds the configured time limit
+     */
     @Around("@annotation(timeout)")
     public Object timeout(ProceedingJoinPoint joinPoint, Timeout timeout) throws Throwable {
         if (timeout.millis() <= 0) {

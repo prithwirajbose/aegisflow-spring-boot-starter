@@ -13,9 +13,18 @@ import org.springframework.aop.support.AopUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 
+/** Invokes configured fallback methods for matching failures. */
 @Aspect
 @Order(ResilienceAspectOrder.FALLBACK)
 public final class FallbackAspect {
+    /**
+     * Invokes the target method and dispatches eligible failures to its fallback method.
+     *
+     * @param joinPoint intercepted invocation
+     * @param fallback fallback configuration
+     * @return target or fallback result
+     * @throws Throwable when the failure is not handled or fallback invocation fails
+     */
     @Around("@annotation(fallback)")
     public Object fallback(ProceedingJoinPoint joinPoint, Fallback fallback) throws Throwable {
         if (fallback.method().isBlank()) {

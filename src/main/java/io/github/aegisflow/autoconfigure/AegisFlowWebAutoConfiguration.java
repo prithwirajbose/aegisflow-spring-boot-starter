@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/** Registers Spring MVC protections and request-body caching when web dependencies are present. */
 @AutoConfiguration(after = AegisFlowAutoConfiguration.class)
 @ConditionalOnClass(name = {
         "org.springframework.web.servlet.config.annotation.WebMvcConfigurer",
@@ -25,6 +26,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class AegisFlowWebAutoConfiguration implements WebMvcConfigurer {
     private final ObjectProvider<AegisWebProtectionInterceptor> interceptorProvider;
 
+    /**
+     * Creates web auto-configuration with an optional protection interceptor.
+     *
+     * @param interceptorProvider provider for the conditionally created interceptor
+     */
     public AegisFlowWebAutoConfiguration(ObjectProvider<AegisWebProtectionInterceptor> interceptorProvider) {
         this.interceptorProvider = interceptorProvider;
     }
@@ -60,6 +66,7 @@ public class AegisFlowWebAutoConfiguration implements WebMvcConfigurer {
         return registration;
     }
 
+    /** Adds the AegisFlow protection interceptor when its required beans are available. */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         AegisWebProtectionInterceptor interceptor = interceptorProvider.getIfAvailable();

@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 
+/** Registers the optional RFC 7807 handler for AegisFlow web exceptions. */
 @AutoConfiguration(after = AegisFlowAutoConfiguration.class)
 @ConditionalOnClass(name = {
         "org.springframework.web.bind.annotation.RestControllerAdvice",

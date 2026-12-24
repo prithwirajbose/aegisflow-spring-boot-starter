@@ -2,6 +2,7 @@ package io.github.aegisflow.aspect;
 
 import org.springframework.core.Ordered;
 
+/** Defines consistent ordering for AegisFlow resilience advice. */
 final class ResilienceAspectOrder {
     static final int RETRY = Ordered.HIGHEST_PRECEDENCE + 100;
     static final int FALLBACK = Ordered.HIGHEST_PRECEDENCE + 200;

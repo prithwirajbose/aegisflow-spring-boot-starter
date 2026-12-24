@@ -15,15 +15,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/** Compares object graphs and returns changed paths with sensitive values masked. */
 public final class AuditDiffEngine {
     private final AegisMasker masker;
     private final char defaultChar;
 
+    /**
+     * Creates an audit comparison engine.
+     *
+     * @param masker masker used for annotated sensitive values
+     * @param defaultChar fallback mask character for annotations that retain the default
+     */
     public AuditDiffEngine(AegisMasker masker, char defaultChar) {
         this.masker = Objects.requireNonNull(masker, "masker");
         this.defaultChar = defaultChar;
     }
 
+    /**
+     * Compares two values recursively, omitting members annotated with {@code @AuditIgnore}.
+     *
+     * @param before prior object state, or {@code null}
+     * @param after updated object state, or {@code null}
+     * @return immutable changes whose paths identify changed fields, map keys, or array/list indices
+     */
     public List<FieldChange> compare(Object before, Object after) {
         List<FieldChange> changes = new ArrayList<>();
         compareValue("", before, after, null, changes, new IdentityHashMap<>());
