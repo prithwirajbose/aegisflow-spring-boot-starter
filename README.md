@@ -48,7 +48,7 @@ Order createOrder(@RequestBody CreateOrder request) {
 ## Features
 
 * **HTTP controls:** `@Idempotent`, `@RateLimit` (fixed window and token bucket), `@VerifyHmac`, `@PreventReplay`, `@Sanitize`, `@DeprecateEndpoint`, and CIDR-aware `@IpFilter`.
-* **Privacy and audit:** `@Mask`, `@LogIgnore`, `@AuditIgnore`, and `AuditDiffEngine` for records, POJOs, maps, lists, and cyclic object graphs.
+* **Privacy and audit:** `@Mask` includes full/last-four credit-card and bank-account strategies plus country-specific identifier families for 100 countries (`US_SSN`, `IN_AADHAAR`, `GB_PASSPORT`, `AU_TFN`, `NZ_IRD`, `CL_RUN`, and more); `@LogIgnore`, `@AuditIgnore`, and `AuditDiffEngine` support records, POJOs, maps, lists, and cyclic object graphs.
 * **Execution resilience:** `@RetryResult`, `@SingleFlight`, `@Fallback`, `@Timeout`, `@MaxConcurrency`, `@SwallowException`, and `@DistributedLock`.
 * **Observability:** `@LogExecution` masks object fields before logging and records `aegisflow.execution` timers when Micrometer is available.
 * **Storage:** Caffeine-backed memory storage by default, with Redis and JDBC adapters when their corresponding Spring integrations are present.

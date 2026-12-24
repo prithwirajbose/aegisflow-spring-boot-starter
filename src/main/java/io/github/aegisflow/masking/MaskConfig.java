@@ -8,7 +8,8 @@ import io.github.aegisflow.annotation.privacy.Mask;
  * @param strategy masking algorithm to apply
  * @param visibleFirst number of leading characters to retain for partial masking
  * @param visibleLast number of trailing characters to retain for partial masking
- * @param keepLast number of trailing characters to retain for suffix-based masking
+ * @param keepLast number of trailing characters to retain for suffix-based masking, or trailing
+ *                 alphanumeric characters for country identifiers
  * @param maskChar replacement character
  * @param regex regular expression used by custom-regex masking
  * @param replacement replacement text used by custom-regex masking

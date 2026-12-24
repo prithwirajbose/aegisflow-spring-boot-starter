@@ -46,7 +46,10 @@ public final class AegisMasker {
             case FULL -> repeat(config.maskChar(), value.length());
             case EMAIL -> maskEmail(value, config.maskChar());
             case PHONE, CARD -> keepLast(value, config.keepLast(), config.maskChar());
+            case CREDIT_CARD_FULL, BANK_ACCOUNT_FULL -> maskDigits(value, 0, config.maskChar());
+            case CREDIT_CARD_PARTIAL, BANK_ACCOUNT_PARTIAL -> maskDigits(value, 4, config.maskChar());
             case PARTIAL -> partial(value, config.visibleFirst(), config.visibleLast(), config.maskChar());
+            case COUNTRY_ID -> maskIdentifier(value, config.keepLast(), config.maskChar());
             case CUSTOM_REGEX -> {
                 if (config.regex() == null || config.regex().isEmpty()) {
                     throw new IllegalArgumentException("CUSTOM_REGEX masking requires a non-empty regex");
@@ -179,6 +182,49 @@ public final class AegisMasker {
         return value.substring(0, visibleFirst)
                 + repeat(maskChar, value.length() - visibleFirst - visibleLast)
                 + value.substring(value.length() - visibleLast);
+    }
+
+    private static String maskIdentifier(String value, int keepLast, char maskChar) {
+        long characterCount = value.codePoints().filter(Character::isLetterOrDigit).count();
+        int visibleCharacters = (int) Math.min(Math.max(0, keepLast), Math.max(0, characterCount - 1));
+        int retained = 0;
+        int visibleFrom = value.length();
+        while (visibleFrom > 0 && retained < visibleCharacters) {
+            int codePoint = value.codePointBefore(visibleFrom);
+            visibleFrom -= Character.charCount(codePoint);
+            if (Character.isLetterOrDigit(codePoint)) {
+                retained++;
+            }
+        }
+
+        StringBuilder masked = new StringBuilder(value.length());
+        for (int offset = 0; offset < value.length();) {
+            int codePoint = value.codePointAt(offset);
+            if (offset < visibleFrom && Character.isLetterOrDigit(codePoint)) {
+                masked.append(maskChar);
+            } else {
+                masked.appendCodePoint(codePoint);
+            }
+            offset += Character.charCount(codePoint);
+        }
+        return masked.toString();
+    }
+
+    private static String maskDigits(String value, int visibleDigits, char maskChar) {
+        int digitCount = (int) value.codePoints().filter(Character::isDigit).count();
+        int digitsToMask = Math.max(0, digitCount - visibleDigits);
+        StringBuilder masked = new StringBuilder(value.length());
+        for (int offset = 0; offset < value.length();) {
+            int codePoint = value.codePointAt(offset);
+            if (Character.isDigit(codePoint) && digitsToMask > 0) {
+                masked.append(maskChar);
+                digitsToMask--;
+            } else {
+                masked.appendCodePoint(codePoint);
+            }
+            offset += Character.charCount(codePoint);
+        }
+        return masked.toString();
     }
 
     private static String repeat(char maskChar, int count) {
